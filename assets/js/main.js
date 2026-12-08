@@ -81,6 +81,40 @@
     });
   });
 
+  /* ---------- supply-chain scene: auto-pan on narrow screens ----------
+     When the scene is wider than its frame (phones), pan it to follow the
+     tracer dot's 7 s loop, then glide back. Manual touch/scroll pauses it. */
+  const scroller = document.querySelector('.chain__scroll');
+  const tracer = document.querySelector('.chain-tracer');
+  if (scroller && tracer && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let auto = true, visible = false, lastT = 0, idle;
+    const t0 = performance.now();
+    const pause = () => { auto = false; clearTimeout(idle); idle = setTimeout(() => { auto = true; }, 5000); };
+    ['pointerdown', 'touchstart', 'wheel'].forEach((ev) => scroller.addEventListener(ev, pause, { passive: true }));
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.2 }).observe(scroller);
+    } else { visible = true; }
+    const step = () => {
+      if (visible && auto) {
+        const max = scroller.scrollWidth - scroller.clientWidth;
+        if (max > 8) {
+          const anim = tracer.getAnimations ? tracer.getAnimations()[0] : null;
+          const now = anim && anim.currentTime ? anim.currentTime : performance.now() - t0;
+          const t = (now % 7000) / 7000;
+          if (t < lastT) {
+            scroller.scrollTo({ left: 0, behavior: 'smooth' });
+          } else if (t > 0.08) {
+            const k = Math.min(1, (t - 0.08) / 0.84);
+            scroller.scrollLeft = k * k * (3 - 2 * k) * max;
+          }
+          lastT = t;
+        }
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
   /* ---------- enquiry form → WhatsApp / email ---------- */
   const form = document.getElementById('enquiry-form');
   if (form) {
