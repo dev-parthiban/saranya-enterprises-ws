@@ -235,6 +235,7 @@ section[id] { scroll-margin-top: 72px; }
   gap: clamp(40px, 5vw, 64px);
   padding-bottom: clamp(48px, 7vw, 88px);
 }
+.hero__grid > * { min-width: 0; }
 .hero__content { max-width: 60rem; }
 .hero h1 {
   margin: 24px 0 26px;
@@ -255,7 +256,7 @@ section[id] { scroll-margin-top: 72px; }
 .hero__facts dd { margin-top: 6px; font-size: .84rem; line-height: 1.5; color: rgba(255, 255, 255, .58); }
 
 .hero__visual {
-  position: relative;
+  position: relative; min-width: 0; max-width: 100%;
   border-radius: 24px;
   padding: clamp(10px, 1.4vw, 16px);
   background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02));
